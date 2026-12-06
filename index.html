@@ -50,7 +50,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=21">
+  <link rel="stylesheet" href="css/style.css?v=30">
   <script>document.documentElement.classList.add('js');</script>
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -79,10 +79,10 @@
   <section class="hero" id="hero">
     <div class="container">
       <p class="hero__tag reveal">/ студия разработки</p>
-      <h1 class="hero__title">
-        <span class="reveal">ЧЁРНОЕ.</span><br>
-        <span class="reveal">БЕЛОЕ.</span><br>
-        <span class="reveal hero__title-outline">КОД.</span>
+      <h1 class="hero__title" id="heroTitle">
+        <span class="hero__line"><span class="hero__line-in">ЧЁРНОЕ.</span></span><br>
+        <span class="hero__line"><span class="hero__line-in">БЕЛОЕ.</span></span><br>
+        <span class="hero__line hero__line--outline"><span class="hero__line-in">КОД.</span></span>
       </h1>
       <p class="hero__sub reveal">Проектируем и разрабатываем сайты, веб-приложения и Telegram-ботов. Без цвета и шума — только суть и результат.</p>
       <div class="hero__actions reveal">
@@ -97,7 +97,6 @@
     </div>
     <div class="hero__grid" aria-hidden="true"></div>
     <span class="hero__kumo" aria-hidden="true"></span>
-    <div class="hero__particles" id="heroParticles" aria-hidden="true"></div>
   </section>
 
   <section class="section" id="services">
@@ -111,31 +110,37 @@
           <span class="service__index">/01</span>
           <h3>Лендинги и визитки</h3>
           <p>Продающие одностраничники с сильной типографикой, анимацией и скоростью 90+ в Lighthouse.</p>
+          <span class="service__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </article>
         <article class="service reveal">
           <span class="service__index">/02</span>
           <h3>Корпоративные сайты</h3>
           <p>Многостраничные сайты компаний: структура, каталог услуг, CMS, удобное обновление контента.</p>
+          <span class="service__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </article>
         <article class="service reveal">
           <span class="service__index">/03</span>
           <h3>Интернет-магазины</h3>
           <p>Каталог, корзина, оплата и админ-панель. От небольшого магазина до полноценной платформы.</p>
+          <span class="service__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </article>
         <article class="service reveal">
           <span class="service__index">/04</span>
           <h3>Веб-приложения</h3>
           <p>Личные кабинеты, дашборды, CRM и SaaS-сервисы на современных фреймворках.</p>
+          <span class="service__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </article>
         <article class="service reveal">
           <span class="service__index">/05</span>
           <h3>Telegram-боты</h3>
           <p>Боты для продаж, записи клиентов, рассылок и автоматизации рутинных процессов.</p>
+          <span class="service__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </article>
         <article class="service reveal">
           <span class="service__index">/06</span>
           <h3>Поддержка и доработка</h3>
           <p>Берём существующие проекты на сопровождение: правки, ускорение, рефакторинг, SEO.</p>
+          <span class="service__arrow" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
         </article>
       </div>
     </div>
@@ -285,7 +290,7 @@
     </button>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/tsparticles@3.9.1/tsparticles.bundle.min.js" integrity="sha384-k5y1MdALoG8qJ5FfC4SfwHtiC9/IZ8rQXlTxDRDIFriSZwBqIdOa2M8mcmQLs2pS" crossorigin="anonymous"></script>
-  <script src="js/script.js?v=23"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.min.js"></script>
+  <script src="js/script.js?v=40"></script>
 </body>
 </html>
