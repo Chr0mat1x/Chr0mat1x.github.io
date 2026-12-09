@@ -23,7 +23,8 @@
     examGrade: null,
     correct: 0,
     total: 0,
-    speedHits: 0
+    speedHits: 0,
+    part2: {}
   });
 
   let S = load();
@@ -99,6 +100,13 @@
     return 'exam';
   }
 
+  const p2ById = id => PART2.find(t => t.id === id);
+  const p2Status = id => ((S.part2 || {})[id] || {}).status || null;
+  const p2Solved = () => PART2.filter(t => p2Status(t.id) === 'solved');
+  const p2TypeLabel = t => ({ calc: 'расчёт', qual: 'качество', text: 'текст', lab: 'лаборатория' }[t.type] || t.type);
+  const p2Step = s => String(s).replace(/^\s*\d+[.)]\s*/, '');
+  const p2Num = v => String(v).replace('.', ',');
+
   /* ---------------- тосты ---------------- */
   const toasts = $('#toasts');
   function showToast(msg, type = '') {
@@ -116,6 +124,7 @@
     const a = ACHIEVEMENTS.find(x => x.id === id);
     if (!a) return;
     S.ach.push(id);
+    save();
     showToast(`Метка: ${a.name} ${a.icon}`, 'ach');
   }
   function checkAch() {
@@ -132,6 +141,11 @@
     if (Object.values(S.stars).some(v => v >= 3)) grant('three_stars');
     if (Object.values(S.bestAcc).some(v => v === 100)) grant('flawless');
     if (S.speedHits >= 1) grant('speed');
+    const p2s = p2Solved();
+    if (p2s.length >= 1) grant('p2_first');
+    if (p2s.length >= 10) grant('p2_ten');
+    if (p2s.some(t => t.line === 17)) grant('p2_lab');
+    if (new Set(p2s.map(t => t.sector)).size >= SECTORS.filter(s => !isExamSec(s.id)).length) grant('p2_all');
   }
 
   /* ---------------- HUD ---------------- */
@@ -155,7 +169,7 @@
     hud.hidden = name === 'welcome' && !S.name;
     app.innerHTML = fn(params || {});
     document.querySelectorAll('.hud-nav [data-nav]').forEach(b => b.classList.remove('on'));
-    const id = ['map', 'formulas', 'achievements'].includes(name) ? name : 'map';
+    const id = ['map', 'formulas', 'achievements', 'part2'].includes(name) ? name : (name === 'p2task' ? 'part2' : 'map');
     const nb = hud.querySelector(`.hud-nav [data-nav="${id}"]`);
     if (nb) nb.classList.add('on');
     window.scrollTo(0, 0);
@@ -176,7 +190,7 @@
         <div class="orb orb-6"></div>
       </div>
       <h1 class="title-big" style="margin-top:6px">ЛАБ-<span class="accent">ТРЕК</span></h1>
-      <p class="sub mt-sm">Разгони заряд знаний в ускорителе <b>«Импульс»</b>.<br>Пять секторов физики, боссы, формулы и метки — готовься к ОГЭ играючи.</p>
+      <p class="sub mt-sm">Разгони заряд знаний в ускорителе <b>«Импульс»</b>.<br>Пять секторов физики, боссы, формулы, метки и часть 2 — готовься к ОГЭ играючи.</p>
       <hr class="intro-rule">
       ${S.name ? `
         <p class="mono dim">С возвращением, <b class="accent">${esc(S.name)}</b> · ур. ${li.lvl} · меток ${S.ach.length}</p>
@@ -187,7 +201,7 @@
           <input class="name-input" id="nameInput" maxlength="24" placeholder="Имя лаборанта" autocomplete="off">
           <button class="btn primary" type="submit">Начать</button>
         </form>
-        <p class="statrow"><span>5 секторов</span><span>50+ заданий</span><span>босс-битвы</span><span>формулы</span></p>
+        <p class="statrow"><span>5 секторов</span><span>110+ заданий</span><span>часть 2</span><span>босс-битвы</span><span>формулы</span></p>
       `}
     </section>`;
   };
@@ -216,11 +230,13 @@
         <div class="panel pad mt ring-card">${ringSVG()}</div>
         <div class="statrow" style="margin-top:22px">
           <span>Секторов: <b>${doneCount} / ${SECTORS.length}</b></span>
+          <span>Часть 2: <b>${p2Solved().length} / ${PART2.length}</b></span>
           <span>Точность: <b>${S.total ? Math.round(S.correct / S.total * 100) : 0}%</b></span>
           <span>Лучшая серия: <b>${S.maxStreak}</b></span>
           <span>Меток: <b>${S.ach.length} / ${ACHIEVEMENTS.length}</b></span>
         </div>
-        <p class="dim mt" style="font-size:.86rem;text-align:center">Кликни по сектору, чтобы войти. Пройди модуль → сразись с боссом → открой следующий сектор.</p>
+        <p class="dim mt" style="font-size:.86rem;text-align:center">Кликни по сектору, чтобы войти. Пройди модуль → сразись с боссом → открой следующий сектор. Часть 2 тренируется отдельно — по линиям ФИПИ.</p>
+        <div class="row mt"><button class="btn ghost" data-nav="part2">Часть 2 · развёрнутые задачи →</button></div>
       </div>
     </section>`;
   };
@@ -312,6 +328,18 @@
         <span class="ab-meta">${done ? 'пройден ✓' : bossOpen ? 'доступен' : 'после модуля'}</span>
       </button>`;
 
+    const p2List = isExam ? PART2 : PART2.filter(t => t.sector === s.id);
+    const p2Done = p2List.filter(t => p2Status(t.id) === 'solved').length;
+    const lineNums = SECTOR_LINES[s.id] || [17, 20, 21, 22, 23, 24, 25];
+    const p2LineNums = [...new Set(p2List.map(t => t.line))].sort((a, b) => a - b);
+    const part2Btn = `
+      <button class="action-btn" data-action="p2sector" data-sector="${s.id}">
+        <span class="ab-icon" style="color:var(--green)">${icon('cap')}</span>
+        <span><span class="ab-t">Часть 2 · развёрнутые</span>
+        <span class="ab-d">${p2List.length} задач · линии ${p2LineNums.join(', ')}</span></span>
+        <span class="ab-meta">${p2Done}/${p2List.length}</span>
+      </button>`;
+
     return `
     <section class="view">
       <div class="stagger">
@@ -333,9 +361,24 @@
           </div>
           <div class="action-stack">
             ${isExam ? '' : moduleBtn}
+            ${part2Btn}
             ${bossBtn}
             ${curr === s.id && !done && !isExam ? `<p class="dim mt-sm" style="font-size:.85rem">▶ Это твой следующий сектор: пройди модуль, затем босса.</p>` : ''}
           </div>
+        </div>
+
+        <div class="panel pad mt">
+          <h3 class="mono" style="font-size:.78rem;color:var(--cyan);letter-spacing:.2em;text-transform:uppercase">Линии ФИПИ в секторе</h3>
+          <div class="line-chips">
+            ${lineNums.map(n => {
+              const L = LINE_BY_N[n];
+              const cnt = PART2.filter(t => t.line === n).length;
+              return cnt
+                ? `<button class="line-chip" data-action="p2line" data-line="${n}" title="${L.what}"><b>№${n}</b> ${L.title} <span class="lc-n">${cnt}</span></button>`
+                : `<span class="line-chip muted" title="${L.what} — тренируется в модуле"><b>№${n}</b> ${L.title} <span class="lc-n">в модуле</span></span>`;
+            }).join('')}
+          </div>
+          <p class="dim" style="font-size:.8rem;margin-top:10px">Нумерация — проект КИМ ОГЭ 2027. Нажми на линию, чтобы открыть тренировку части 2.</p>
         </div>
 
         <div class="panel pad mt" style="border-left:3px solid var(--amber);display:flex;gap:12px;align-items:flex-start">
@@ -692,6 +735,213 @@
       </section>`;
   }
 
+  /* ================= ЧАСТЬ 2 ================= */
+  let p2Filter = { sector: 'all', line: 0 };
+  let p2Current = null;
+
+  function p2Card(t) {
+    const st = p2Status(t.id);
+    return `
+      <button class="p2-card ${st || ''}" data-action="p2open" data-id="${t.id}">
+        <span class="p2-card-top">
+          <span class="p2-line">№${t.line}</span>
+          <span class="p2-type">${p2TypeLabel(t)}</span>
+          <span class="p2-pts">${t.points} б.</span>
+        </span>
+        <span class="p2-card-title">${t.title}</span>
+        <span class="p2-card-meta">${sec(t.sector).title} · ${LINE_BY_N[t.line].title}</span>
+        <span class="p2-card-status">${st === 'solved' ? '✓ решено' : st === 'partial' ? '◐ был разбор' : '○ не решено'}</span>
+      </button>`;
+  }
+
+  views.part2 = () => {
+    const solvedIds = new Set(p2Solved().map(t => t.id));
+    const list = PART2.filter(t =>
+      (p2Filter.sector === 'all' || t.sector === p2Filter.sector) &&
+      (!p2Filter.line || t.line === p2Filter.line));
+    const secChips = SECTORS.filter(s => !isExamSec(s.id)).map(s => {
+      const cnt = PART2.filter(t => t.sector === s.id).length;
+      const done = PART2.filter(t => t.sector === s.id && solvedIds.has(t.id)).length;
+      return `<button class="chip ${p2Filter.sector === s.id ? 'on' : ''}" data-action="p2filter" data-sector="${s.id}">${s.short} <span class="chip-n">${done}/${cnt}</span></button>`;
+    }).join('');
+    const lineNums = [...new Set(PART2.map(t => t.line))].sort((a, b) => a - b);
+    const lineChips = lineNums.map(n => {
+      const L = LINE_BY_N[n];
+      const cnt = PART2.filter(t => t.line === n).length;
+      const done = PART2.filter(t => t.line === n && solvedIds.has(t.id)).length;
+      return `<button class="line-chip ${p2Filter.line === n ? 'on' : ''}" data-action="p2line" data-line="${n}" title="${L.what}"><b>№${n}</b> <span class="lc-n">${done}/${cnt}</span></button>`;
+    }).join('');
+    const cards = list.map(t => p2Card(t)).join('');
+    const catalog = LINES.map(l => `
+      <div class="catalog-row ${l.part === 2 ? 'p2' : ''}">
+        <span class="cat-n">№${l.n}</span>
+        <span class="cat-t">${l.title}</span>
+        <span class="cat-w">${l.what}</span>
+        <span class="cat-p">${l.points} б.</span>
+      </div>`).join('');
+    const solved = solvedIds.size;
+    return `
+      <section class="view">
+        <p class="kicker">Полигон · Часть 2</p>
+        <h1 class="title-big" style="font-size:clamp(1.6rem,5vw,2.9rem)">Развёрнутые <span class="accent">задачи</span></h1>
+        <p class="sub mt">Линии 20–25 и лабораторная 17. Введи ответ или запиши объяснение, сверь с эталоном и разбери решение по шагам.</p>
+        <div class="statrow">
+          <span>Решено: <b>${solved} / ${PART2.length}</b></span>
+          <span>Лабораторные: <b>${PART2.filter(t => t.type === 'lab' && solvedIds.has(t.id)).length} / ${PART2.filter(t => t.type === 'lab').length}</b></span>
+          <span>Секторов: <b>${new Set(p2Solved().map(t => t.sector)).size} / ${SECTORS.filter(s => !isExamSec(s.id)).length}</b></span>
+        </div>
+        <div class="p2-filters">
+          <button class="chip ${p2Filter.sector === 'all' && !p2Filter.line ? 'on' : ''}" data-action="p2filter" data-sector="all">Все сектора</button>
+          ${secChips}
+          ${p2Filter.line ? `<button class="chip on" data-action="p2filter" data-sector="all">№${p2Filter.line} ×</button>` : ''}
+        </div>
+        <div class="p2-lines">${lineChips}</div>
+        <div class="p2-grid">${cards || '<p class="dim">По этому фильтру задач нет.</p>'}</div>
+        <details class="panel pad p2-catalog">
+          <summary>Каталог линий ОГЭ 2027 · 25 номеров</summary>
+          <p class="dim" style="font-size:.82rem;margin:10px 0">Нумерация соответствует проекту КИМ. В части 2 — линии 20–25, отдельно лабораторная 17.</p>
+          <div class="catalog">${catalog}</div>
+        </details>
+        <p class="dim mt" style="font-size:.78rem">Задания составлены по прототипам открытого банка ФИПИ и демоверсии. Первоисточник: fipi.ru.</p>
+      </section>`;
+  };
+
+  function p2Fb(fb, typ, html) {
+    if (!fb) return;
+    fb.className = 'p2-feedback show ' + typ;
+    fb.innerHTML = html;
+  }
+
+  function p2Complete(t, status) {
+    const prev = (S.part2[t.id] || {}).status;
+    const firstSolve = status === 'solved' && prev !== 'solved';
+    S.part2[t.id] = {
+      status,
+      ts: Date.now(),
+      attempts: ((S.part2[t.id] || {}).attempts || 0) + 1
+    };
+    const xp = status === 'solved'
+      ? (firstSolve ? (t.type === 'lab' ? 30 : t.type === 'calc' ? 25 : 20) : 4)
+      : (prev ? 2 : 10);
+    addXp(xp);
+    save();
+    checkAch();
+    updateHud();
+    return { xp, firstSolve };
+  }
+
+  views.p2task = p => {
+    const t = p2ById(p.id);
+    if (!t) return views.part2();
+    p2Current = t.id;
+    const st = p2Status(t.id);
+    const L = LINE_BY_N[t.line];
+    const solved = st === 'solved';
+    const hasInput = t.type === 'calc' || t.type === 'lab';
+    return `
+      <section class="view">
+        <div class="row spread p2-task-top">
+          <button class="btn ghost" data-nav="part2">← Часть 2</button>
+          <span class="p2-badges">
+            <span class="p2-line big">№${t.line}</span>
+            <span class="p2-type">${p2TypeLabel(t)}</span>
+            <span class="p2-pts">${t.points} б.</span>
+            ${solved ? '<span class="p2-done">✓ решено</span>' : ''}
+          </span>
+        </div>
+        <div class="panel pad p2-task">
+          <p class="kicker">${sec(t.sector).title} · ${L.title}</p>
+          <h1 class="p2-task-title">${t.title}</h1>
+          <p class="p2-source">${t.source}</p>
+          ${t.text ? `<details class="p2-text" ${t.type === 'text' ? 'open' : ''}><summary>Текст задания</summary><p>${t.text}</p></details>` : ''}
+          <p class="p2-prompt">${t.prompt}</p>
+          ${t.given ? `<div class="p2-given"><span class="p2-given-h">Дано</span>${t.given.map(g => `<span>${g}</span>`).join('')}</div>` : ''}
+          ${t.equipment ? `<div class="p2-equip"><b>Оборудование:</b> ${t.equipment}</div>` : ''}
+          ${t.type === 'lab' ? `<p class="dim" style="font-size:.8rem">Числа зависят от твоей установки. Сверь ход решения с образцом и оцени себя честно.</p>` : ''}
+          ${hasInput ? `
+            <div class="p2-answer">
+              <input id="p2Input" class="p2-input" inputmode="decimal" placeholder="${solved ? 'решено' : 'число'}" ${solved ? 'disabled' : ''}>
+              <span class="p2-unit">${t.unit || ''}</span>
+              <button class="btn primary" data-action="p2check" ${solved ? 'disabled' : ''}>Проверить</button>
+            </div>` : ''}
+          ${t.type !== 'calc' ? `<textarea id="p2Answer" class="p2-textarea" placeholder="Запиши объяснение или ход решения…" ${solved ? 'disabled' : ''}></textarea>` : ''}
+          <div class="p2-feedback" id="p2Feedback">${solved ? '<div class="p2-ok">✓ Задача уже решена — эталон ниже.</div>' : ''}</div>
+          <div class="row mt">
+            <button class="btn ghost" data-action="p2reveal">Показать эталон</button>
+          </div>
+          <div class="p2-solution" id="p2Solution" ${solved ? '' : 'hidden'}>
+            ${t.solution ? `<h4>Решение</h4><ol>${t.solution.map(s => `<li>${p2Step(s)}</li>`).join('')}</ol>` : ''}
+            ${t.sample ? `<h4>Образец выполнения</h4><ol>${t.sample.map(s => `<li>${p2Step(s)}</li>`).join('')}</ol>` : ''}
+            ${t.model ? `<h4>Эталонный ответ</h4><p>${t.model}</p>` : ''}
+            ${t.keyPoints ? `<h4>Что должно быть в ответе</h4><ul>${t.keyPoints.map(k => `<li>${k}</li>`).join('')}</ul>` : ''}
+          </div>
+          ${t.type !== 'calc' && !solved ? `
+            <div class="p2-self" id="p2Self" hidden>
+              <p class="mono dim" style="font-size:.82rem">Оцени свой ответ честно:</p>
+              <div class="row">
+                <button class="btn primary" data-action="p2self" data-val="solved">Решил сам</button>
+                <button class="btn ghost" data-action="p2self" data-val="partial">Были ошибки</button>
+              </div>
+            </div>` : ''}
+        </div>
+        <div class="row mt"><button class="btn ghost" data-nav="part2">← Все задачи части 2</button></div>
+      </section>`;
+  };
+
+  function p2Check() {
+    const t = p2ById(p2Current);
+    if (!t || p2Status(t.id) === 'solved') return;
+    const inp = $('#p2Input');
+    const fb = $('#p2Feedback');
+    const v = parseFloat(String(inp.value).replace(',', '.').replace(/\s+/g, ''));
+    if (!isFinite(v)) {
+      p2Fb(fb, 'no', 'Введи число — например, 12 или 0,5.');
+      return;
+    }
+    const ok = Math.abs(v - t.answer) <= (t.tol || 0);
+    if (ok) {
+      const { xp } = p2Complete(t, 'solved');
+      inp.disabled = true;
+      const ta = $('#p2Answer');
+      if (ta) ta.disabled = true;
+      const btn = app.querySelector('[data-action="p2check"]');
+      if (btn) btn.disabled = true;
+      p2Fb(fb, 'ok', `● Верно: <b>${p2Num(t.answer)} ${t.unit || ''}</b> · <b style="color:var(--green)">+${xp} X</b>`);
+      const sol = $('#p2Solution');
+      if (sol) sol.hidden = false;
+    } else {
+      p2Fb(fb, 'no', t.type === 'lab'
+        ? 'Числа лабораторной зависят от твоих измерений. Открой образец, сверь ход решения и оцени себя.'
+        : 'Пока неверно. Проверь перевод единиц и подстановку чисел — или открой эталон.');
+    }
+  }
+
+  function p2Reveal() {
+    const sol = $('#p2Solution');
+    if (sol) sol.hidden = false;
+    const self = $('#p2Self');
+    if (self && p2Status(p2Current) !== 'solved') self.hidden = false;
+  }
+
+  function p2SelfAssess(val) {
+    const t = p2ById(p2Current);
+    if (!t) return;
+    if (val === 'solved') {
+      const { xp } = p2Complete(t, 'solved');
+      const self = $('#p2Self');
+      if (self) self.hidden = true;
+      const ta = $('#p2Answer');
+      if (ta) ta.disabled = true;
+      p2Fb($('#p2Feedback'), 'ok', `● Засчитано · <b style="color:var(--green)">+${xp} X</b>`);
+    } else {
+      const { xp } = p2Complete(t, 'partial');
+      const self = $('#p2Self');
+      if (self) self.hidden = true;
+      p2Fb($('#p2Feedback'), 'no', `◐ Разбор засчитан (+${xp} X). Сверься с эталоном и вернись к похожей задаче.`);
+    }
+    updateHud();
+  }
+
   /* ================= FORMULAS ================= */
   views.formulas = () => {
     const cards = FORMULAS.map(f => {
@@ -744,7 +994,11 @@
   /* ================= СОБЫТИЯ ================= */
   document.addEventListener('click', e => {
     const nav = e.target.closest('[data-nav]');
-    if (nav) { show(nav.dataset.nav); return; }
+    if (nav) {
+      if (nav.dataset.nav === 'part2') p2Filter = { sector: 'all', line: 0 };
+      show(nav.dataset.nav);
+      return;
+    }
     const act = e.target.closest('[data-action]');
     if (act) {
       const a = act.dataset.action;
@@ -757,6 +1011,12 @@
       if (a === 'module') startModule(act.dataset.sector);
       if (a === 'boss') startBoss(act.dataset.sector);
       if (a === 'exam') startExam();
+      if (a === 'p2open') { show('p2task', { id: act.dataset.id }); return; }
+      if (a === 'p2filter' || a === 'p2sector') { p2Filter = { sector: act.dataset.sector || 'all', line: 0 }; show('part2'); return; }
+      if (a === 'p2line') { p2Filter = { sector: 'all', line: Number(act.dataset.line) }; show('part2'); return; }
+      if (a === 'p2check') { p2Check(); return; }
+      if (a === 'p2reveal') { p2Reveal(); return; }
+      if (a === 'p2self') { p2SelfAssess(act.dataset.val); return; }
       return;
     }
     const node = e.target.closest('.node-link');
@@ -836,6 +1096,10 @@
     if (a === 'module' && b && QUESTIONS[b]) { startModule(b); return true; }
     if (a === 'boss' && b && QUESTIONS[b]) { startBoss(b); return true; }
     if (a === 'exam') { startExam(); return true; }
+    if (a === 'part2') {
+      if (b && p2ById(b)) show('p2task', { id: b }); else show('part2');
+      return true;
+    }
     if (a === 'formulas') { show('formulas'); return true; }
     if (a === 'ach') { show('achievements'); return true; }
     return false;
@@ -843,6 +1107,7 @@
   addEventListener('hashchange', () => { if (S.name) routeFromHash(); });
 
   /* ================= СТАРТ ================= */
+  checkAch();
   updateHud();
   if (!S.name) show('welcome');
   else if (!routeFromHash()) show('map');
