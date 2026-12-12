@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ДекорИдея — варианты украшения комнаты по фото</title>
+<meta name="description" content="Загрузите фото комнаты, выберите пожелания — и получите готовые варианты, как украсить помещение, с учётом цветов именно вашего интерьера.">
+<meta name="theme-color" content="#c96f4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23c96f4a'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#faf6f0; --card:#ffffff; --ink:#2b2320; --muted:#8d7f74;
+  --accent:#c96f4a; --accent-dark:#a95536; --green:#3f6b5b;
+  --line:#eadfd4; --chip:#f4ece2; --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+.wrap{max-width:900px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(135deg,#f5e7d4,#ecd9c5 50%,#f8f1e8);border-bottom:1px solid var(--line);padding:46px 0 34px}
+h1{font-size:clamp(30px,4.5vw,42px);line-height:1.1;letter-spacing:-0.5px}
+header p{margin-top:12px;max-width:660px;color:#5c4f45;font-size:17px}
+main{padding:34px 0 10px}
+section{margin-bottom:42px}
+.step{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.stepnum{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+h2{font-size:22px;letter-spacing:-0.3px}
+#dropZone{border:2px dashed #d9c9b8;border-radius:var(--radius);background:var(--card);padding:40px 20px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+#dropZone:hover,#dropZone.drag{border-color:var(--accent);background:#fdf9f4}
+#dropZone b{color:var(--accent-dark)}
+#dropZone span{display:block;color:var(--muted);font-size:14px;margin-top:6px}
+#preview{margin-top:14px;display:none;text-align:center}
+#preview img{max-width:100%;max-height:340px;border-radius:var(--radius);box-shadow:0 8px 24px rgba(60,40,20,.12)}
+.linklike{background:none;border:none;color:var(--accent-dark);text-decoration:underline;cursor:pointer;font-size:14px;margin-top:8px}
+#paletteOut{margin-top:14px;display:none;flex-wrap:wrap;gap:8px}
+#paletteOut .cap{width:100%;font-size:14px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:var(--chip);font-size:13.5px;border:1px solid var(--line)}
+.dot{display:inline-block;width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,.12);flex:none}
+form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:0 4px 14px rgba(60,40,20,.05)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 4px 2px}
+select,textarea{width:100%;padding:11px 12px;border:1px solid #dccfc2;border-radius:10px;background:#fffdf9;font:inherit;color:var(--ink)}
+textarea{margin-top:6px;min-height:84px;resize:vertical}
+#goBtn{margin-top:18px;width:100%;padding:15px;border:none;border-radius:12px;background:var(--accent);color:#fff;font-size:17px;font-weight:600;cursor:pointer;transition:background .2s}
+#goBtn:hover{background:var(--accent-dark)}
+#summary{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+#hint{font-size:14.5px;color:#5c4f45;margin:10px 0 18px;display:flex;flex-direction:column;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:0 4px 14px rgba(60,40,20,.05);display:flex;flex-direction:column}
+.card h3{font-size:18px;margin-bottom:10px}
+.card .sw{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.card p.desc{font-size:14.5px;color:#5c4f45;margin-bottom:14px}
+ul.items{list-style:none;display:flex;flex-direction:column;gap:9px}
+ul.items li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14.5px}
+.cat{flex:none;font-size:11.5px;font-weight:600;color:var(--green);background:#eef4f0;border-radius:6px;padding:2px 7px;letter-spacing:.3px;text-transform:uppercase}
+.price{margin-left:auto;flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap}
+#replayHint{font-size:13.5px;color:var(--muted);margin-top:16px}
+footer{margin-top:26px;padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+footer a{color:var(--accent-dark)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>ДекорИдея</h1>
+<p>Загрузите фото комнаты, расскажите о пожеланиях — и получите несколько готовых вариантов, как её украсить: от текстиля и света до праздничных мелочей. Всё подбирается по цветам именно вашего помещения.</p>
+</div></header>
+<main class="wrap">
+<section>
+  <div class="step"><div class="stepnum">1</div><h2>Фото комнаты</h2></div>
+  <div id="dropZone" role="button" tabindex="0"><div><b>Перетащите фото сюда</b> или нажмите, чтобы выбрать файл<span>jpg, png, webp — фото обрабатывается прямо в браузере и никуда не отправляется</span></div></div>
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <div id="preview"></div>
+  <div id="paletteOut"></div>
+</section>
+<section>
+  <div class="step"><div class="stepnum">2</div><h2>Пожелания</h2></div>
+  <form id="prefs">
+    <div class="grid">
+      <div><label for="roomSel">Комната</label><select id="roomSel"></select></div>
+      <div><label for="styleSel">Стиль</label><select id="styleSel"></select></div>
+      <div><label for="budgetSel">Бюджет</label><select id="budgetSel"></select></div>
+      <div><label for="occasionSel">Повод</label><select id="occasionSel"></select></div>
+    </div>
+    <label for="wish" style="margin-top:14px">Пожелания своими словами (необязательно)</label>
+    <textarea id="wish" placeholder="Например: «хочу тёплый свет, парочку постеров и чтобы кот не сгрыз цветы»"></textarea>
+    <button type="submit" id="goBtn">Подобрать варианты украшения</button>
+  </form>
+</section>
+<section id="results" hidden>
+  <div class="step"><div class="stepnum">3</div><h2>Варианты украшения</h2></div>
+  <div id="summary"></div>
+  <div id="hint"></div>
+  <div id="cards" class="cards"></div>
+  <p id="replayHint">Не то? Поменяйте бюджет, повод или стиль и нажмите кнопку ещё раз — наборы мелочей соберутся заново.</p>
+</section>
+</main>
+<footer><div class="wrap">Фото не покидает ваш браузер — вся обработка идёт на вашем устройстве. <a href="https://github.com/Chr0mat1x/Chr0mat1x.github.io/tree/main/decor" target="_blank" rel="noopener">Исходники на GitHub</a>.</div></footer>
+<script>
+'use strict';
+// ---------- утилиты ----------
+function esc(s){return String(s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  var max=Math.max(r,g,b),min=Math.min(r,g,b);
+  var h,s,l=(max+min)/2;
+  if(max===min){h=s=0;}
+  else{var d=max-min;s=l>0.5?d/(2-max-min):d/(max+min);
+    if(max===r){h=(g-b)/d+(g<b?6:0);}
+    else if(max===g){h=(b-r)/d+2;}
+    else{h=(r-g)/d+4;}
+    h/=6;}
+  return [h*360,s,l];
+}
+function hslToCss(h,s,l){return 'hsl('+Math.round(h)+', '+Math.round(s*100)+'%, '+Math.round(l*100)+'%)';}
+function colorName(h,s,l){
+  h=((h%360)+360)%360;
+  if(l<0.09) return 'почти чёрный';
+  if(l>0.94&&s<0.25) return 'белоснежный';
+  if(s<0.09){
+    if(l<0.28) return 'тёмно-серый';
+    if(l<0.5) return 'серый';
+    if(l<0.72) return 'серо-бежевый';
+    return 'молочно-белый';
+  }
+  if(h>=18&&h<52){
+    if(s>=0.2&&l<0.33) return 'тёмно-шоколадный';
+    if(s>=0.2&&l<0.55) return 'древесно-коричневый';
+    if(l>0.75) return 'кремовый';
+    if(l>0.55) return 'бежевый';
+  }
+  var base;
+  if(h<14) base='винно-красный';
+  else if(h<24) base='терракотовый';
+  else if(h<35) base='кирпичный';
+  else if(h<48) base='янтарный';
+  else if(h<65) base='горчичный';
+  else if(h<90) base='оливковый';
+  else if(h<140) base='травянисто-зелёный';
+  else if(h<165) base='изумрудный';
+  else if(h<185) base='бирюзовый';
+  else if(h<215) base='морской';
+  else if(h<245) base='синий';
+  else if(h<270) base='индиго';
+  else if(h<290) base='фиолетовый';
+  else if(h<315) base='лиловый';
+  else if(h<340) base='розовый';
+  else base='малиновый';
+  if(l>=0.72) base='нежный '+base;
+  else if(l<0.3) base='тёмный '+base;
+  else if(s<0.22) base='приглушённый '+base;
+  return base;
+}
+function C(h,s,l,share){h=((h%360)+360)%360;return {h:h,s:s,l:l,share:share||0,css:hslToCss(h,s,l),name:colorName(h,s,l)};}
+function it(n,cat,t){return {n:n,cat:cat,t:t};}
+function pick(arr,n,tiers){
+  var f=arr.filter(function(i){return tiers.indexOf(i.t)>=0;});
+  for(var i=f.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=f[i];f[i]=f[j];f[j]=tmp;}
+  return f.slice(0,n);
+}
+function chipHtml(t){return '<span class="chip">'+t+'</span>';}
+function swatchHtml(colors){return colors.map(function(c){return '<span class="chip"><i class="dot" style="background:'+c.css+'"></i>'+esc(c.name)+'</span>';}).join('');}
+
+// ---------- данные ----------
+var ROOMS={
+ living:{name:'Гостиная',line:'главная комната — можно смелее с акцентами'},
+ bedroom:{name:'Спальня',line:'мягкий свет и спокойные тона важнее контрастов'},
+ kitchen:{name:'Кухня',line:'берите то, что легко мыть, и держите хрупкое подальше от плиты'},
+ kids:{name:'Детская',line:'яркие цвета уместны, но материалы — безопасные и без мелких деталей'},
+ office:{name:'Кабинет',line:'порядок и пара вещей, которые не отвлекают: доска, растение, одна акцентная стена'},
+ hall:{name:'Прихожая',line:'это первое впечатление — зеркало, свет и аккуратные крючки'},
+ dacha:{name:'Дача / загородный дом',line:'натуральные материалы, тёплый свет веранды и никакой жалости к фантазии'}
+};
+var STYLES={
+ scandi:{name:'Скандинавский',vibe:'светлое дерево, белый, лён и много уюта',
+  pal:[[38,.28,.82],[30,.35,.55],[210,.10,.72],[80,.25,.70]],
+  kit:[it('Плед крупной вязки на диван или кресло','Текстиль',1),it('Льняные подушки с простым геометричным узором','Текстиль',1),it('Плетёные корзины для хранения мелочей','Хранение',1),it('Пара постеров в тонких деревянных рамках','Стены',1),it('Ветки в высокой стеклянной вазе','Зелень',1),it('Ковёр из шерсти приглушённых тонов','Текстиль',2),it('Светильник из бумаги или светлого дерева','Свет',2)]},
+ loft:{name:'Лофт',vibe:'кирпич, металл, кожа и один характерный постер',
+  pal:[[20,.45,.45],[210,.08,.35],[35,.25,.60]],
+  kit:[it('Постер с типографикой или чёрно-белым городом','Стены',1),it('Лампы Эдисона на чёрном проводе','Свет',1),it('Подушки из грубой ткани и тёмный плед','Текстиль',1),it('Кактус или суккуленты в бетонном кашпо','Зелень',1),it('Ковёр с графичным чёрно-белым орнаментом','Текстиль',2),it('Металлический стеллаж или полки','Хранение',2),it('Кожаное кресло или пуф','Мебель',3)]},
+ boho:{name:'Бохо',vibe:'растения, ротанг, этнические узоры и слои текстиля',
+  pal:[[25,.45,.55],[90,.30,.55],[350,.25,.75]],
+  kit:[it('Плед-мексиканец и много подушек разных фактур','Текстиль',1),it('Гирлянда с кисточками или панель-макраме','Декор',1),it('Много зелени: монстера, суккуленты, плющ','Зелень',1),it('Свечи в подсвечниках из дерева или камня','Свет',1),it('Ковёр с этническим узором','Текстиль',2),it('Ротанговое зеркало или полки','Стены',2),it('Стеллаж или кресло из ротанга','Мебель',3)]},
+ minimal:{name:'Минимализм',vibe:'мало вещей, чистые линии и спокойные тона',
+  pal:[[210,.06,.80],[35,.15,.75],[210,.10,.45]],
+  kit:[it('Подушки без узора — две-три разных фактуры','Текстиль',1),it('Коробки для хранения одного цвета','Хранение',1),it('Одна крупная картина вместо десятка мелких','Стены',2),it('Напольная лампа простых форм','Свет',2),it('Одно крупное растение в монолитном кашпо','Зелень',2),it('Скульптурная ваза или объект','Декор',3)]},
+ classic:{name:'Классика',vibe:'тёплое дерево, ткань с достоинством и симметрия',
+  pal:[[35,.40,.62],[0,.45,.35],[45,.30,.85]],
+  kit:[it('Набор свечей в высоких подсвечниках','Свет',1),it('Ваза с сухоцветом или декоративная клетка','Декор',1),it('Плотные шторы до пола','Текстиль',2),it('Бархатные подушки','Текстиль',2),it('Картина в деревянном багете','Стены',2),it('Кашпо с фикусом или пальмой','Зелень',2),it('Зеркало в массивной раме','Стены',3),it('Латунный или бронзовый светильник','Свет',3)]},
+ japandi:{name:'Джапанди',vibe:'покой, натуральные материалы и низкая мебель',
+  pal:[[30,.20,.70],[90,.15,.55],[30,.35,.40]],
+  kit:[it('Подушки и циновки в нейтральных тонах','Текстиль',1),it('Бонсай, бамбук или сухоцветы в керамике','Зелень',1),it('Ароматические палочки с подставкой','Декор',1),it('Лампа с бумажным абажуром','Свет',2),it('Один постер или свиток на пустой стене','Стены',2),it('Низкий столик из тёмного дерева','Мебель',2),it('Кресло-«ракушка» или мебель на низких ножках','Мебель',3)]},
+ provence:{name:'Прованс',vibe:'лаванда, выцветшие тона и цветочные узоры',
+  pal:[[230,.25,.72],[280,.20,.80],[30,.20,.85]],
+  kit:[it('Подушки с мелким цветочным принтом','Текстиль',1),it('Шторы-кафе или лёгкий тюль','Текстиль',1),it('Лаванда — свежая или сушёная — в керамических вазочках','Зелень',1),it('Клетчатый плед','Текстиль',1),it('Керамическая посуда на открытых полках','Декор',2),it('Перекраска мебели в белый с лёгкими потёртостями','Мебель',2),it('Кресло с цветочной обивкой','Мебель',3)]}
+};
+var BUDGETS={
+ eco:{name:'Эконом — до 3 000 ₽',tiers:[1],note:'Всё собирается на маркетплейсах и в фикс-прайсах: многие позиции стоят 200–800 ₽, а плед или постеры можно взять б/у — часто это выглядит даже атмосфернее.'},
+ mid:{name:'Средний — 3 000–20 000 ₽',tiers:[1,2],note:'Разумный ход: базу купить недорого, а одну-две вещи взять подороже — именно они зададут тон всей комнате.'},
+ high:{name:'Щедрый — от 20 000 ₽',tiers:[1,2,3],note:'Можно смотреть на дизайнерские вещи: авторская керамика, свет и крупные живые растения меняют комнату сильнее всего.'}
+};
+var OCCASIONS={
+ none:{name:'Без повода — просто уют',items:[]},
+ birthday:{name:'День рождения',items:[it('Гирлянда из флажков или помпонов','Праздник',1),it('Бумажные шары-аккордеоны под потолком — три-пять штук','Праздник',1),it('Шары: 10–15 штук в трёх цветах вашей палитры','Праздник',1),it('Драпировка тканью на столе с подарками','Праздник',2),it('Гирлянда «Happy Birthday» на стену','Праздник',1)]},
+ newyear:{name:'Новый год',items:[it('Гирлянда с тёплым светом по стене или окну','Праздник',1),it('Еловые ветки и шишки на полках и подоконнике','Праздник',1),it('Бумажные снежинки на окна','Праздник',1),it('Венок на дверь','Праздник',2),it('Композиция из свечей, шишек и сушёных апельсинов','Праздник',1),it('Мешочки для подарков на полке','Праздник',1)]},
+ romance:{name:'Романтический вечер',items:[it('Свечи: много, разной высоты, на одном подносе','Праздник',1),it('Гирлянда из бумажных сердечек или фотографий','Праздник',1),it('Аромадиффузор и плейлист в сторонке','Праздник',1),it('Сервированный поднос на стол или кровать','Праздник',2)]},
+ party:{name:'Вечеринка',items:[it('Диско-шар и цветные фильтры на лампы','Праздник',2),it('RGB-лента по периметру комнаты','Свет',2),it('Ленты-стримеры и шары под потолком','Праздник',1),it('Барная тележка или зона напитков','Мебель',2),it('Неоновая вывеска с фразой','Свет',3)]},
+ kidsparty:{name:'Детский праздник',items:[it('Фигуры и арки из шаров','Праздник',2),it('Гирлянда с разноцветными флажками','Праздник',1),it('Бумажные помпоны — пять-семь штук','Праздник',1),it('Фотозона: рамка из шаров на стене','Праздник',2),it('Игровой ковёр с подушками','Текстиль',2)]}
+};
+var TEXTILES=[it('Подушки 45×45 с чехлами на молнии — легко стирать','Текстиль',1),it('Плед через подлокотник или спинку кресла','Текстиль',1),it('Трикотажные накидки на стулья','Текстиль',1),it('Дорожки или скатерть на открытые полки','Текстиль',1),it('Ковёр, который «собирает» зону дивана или кровати','Текстиль',2),it('Рулонные шторы «день-ночь»','Текстиль',2),it('Ковёр из вискозы с мягким ворсом','Текстиль',3),it('Двуслойные шторы: тюль плюс плотная портьера','Текстиль',3)];
+var WALLS=[it('Сетка из трёх постеров на одной высоте','Стены',1),it('Зеркало в полный рост — ближе к окну','Стены',2),it('Полки-лесенки с книгами и мелочами','Стены',2),it('Большая рама с макроснимком природы','Стены',2),it('Акцентная стена краской — один простенок','Стены',2),it('Расчеренная по шаблону галерея из рам','Стены',3)];
+var LIGHTS=[it('Гирлянда с тёплым светом (не цветная)','Свет',1),it('Настольная лампа с тканевым абажуром','Свет',1),it('Свечи-плошки в стеклянных банках','Свет',1),it('Лампы Эдисона на чёрном проводе','Свет',1),it('Торшер-«дуга» над диваном','Свет',2),it('LED-подсветка полок или карниза','Свет',2),it('Светильник с диммером','Свет',3)];
+var PLANTS=[it('Суккуленты в одинаковых кашпо на подоконник','Зелень',1),it('Ветки эвкалипта или камыша в высокой вазе','Зелень',1),it('Подвесное кашпо с плющом','Зелень',1),it('Сухоцветы в керамической вазе','Зелень',1),it('Монстера или фикус лирата в углу','Зелень',2),it('Крупное дерево в кадке — олива или лимон','Зелень',3)];
+var DECOR=[it('Книги стопками плюс маленький объект сверху','Декор',1),it('Пробковая или магнитная доска','Декор',1),it('Вазы из стекла и керамики разной высоты','Декор',1),it('Корзины из водорослей для мелочей','Декор',1),it('Аромадиффузор с тростниковыми палочками','Декор',1),it('Скульптурный объект или статуэтка','Декор',2)];
+var WISHES=[
+ {re:/гирлянд|лампоч|свет/i,item:it('Ещё одна гирлянда с тёплым светом','Свет',1)},
+ {re:/растен|зелен|суккул|монстер|фикус|цветы|цвето/i,item:it('Живое растение покрупнее','Зелень',1)},
+ {re:/постер|картин|фото|рамк/i,item:it('Постер или галерея рам','Стены',1)},
+ {re:/ковр|коврик|палас/i,item:it('Ковёр для зоны','Текстиль',2)},
+ {re:/зеркал/i,item:it('Зеркало в интерьер','Стены',2)},
+ {re:/свеч/i,item:it('Свечи и подсвечники','Свет',1)},
+ {re:/подушк|плед|мягк|уют/i,item:it('Подушки и пледы разных фактур','Текстиль',1)},
+ {re:/штор/i,item:it('Шторы или рулонные шторы','Текстиль',2)},
+ {re:/минимал|лишн|простор/i,special:'min'}
+];
+var PRICE={1:'≈ 300–1 500 ₽',2:'≈ 1 500–7 000 ₽',3:'≈ 7 000–30 000 ₽'};
+
+// ---------- состояние ----------
+var state={img:null,pal:null};
+
+// ---------- палитра из фото ----------
+function extractPalette(img){
+  var c=document.createElement('canvas');
+  var K=Math.min(1,120/Math.max(img.naturalWidth||120,img.naturalHeight||120));
+  c.width=Math.max(2,Math.round((img.naturalWidth||120)*K));
+  c.height=Math.max(2,Math.round((img.naturalHeight||120)*K));
+  var x=c.getContext('2d');
+  x.drawImage(img,0,0,c.width,c.height);
+  var d;
+  try{d=x.getImageData(0,0,c.width,c.height).data;}
+  catch(err){return defaultPal('scandi');}
+  var map={},n=0,warm=0,cool=0;
+  for(var i=0;i<d.length;i+=4){
+    var r=d[i],g=d[i+1],b=d[i+2];
+    var key=((r>>4)<<8)|((g>>4)<<4)|(b>>4);
+    if(!map[key])map[key]={r:0,g:0,b:0,n:0};
+    map[key].r+=r;map[key].g+=g;map[key].b+=b;map[key].n++;n++;
+    var hsl=rgbToHsl(r,g,b);
+    if(hsl[1]>0.15){if(hsl[0]<70||hsl[0]>310)warm++;else if(hsl[0]>=150&&hsl[0]<280)cool++;}
+  }
+  var arr=[];
+  for(var k in map){if(map.hasOwnProperty(k)){var e=map[k];arr.push({r:e.r/e.n,g:e.g/e.n,b:e.b/e.n,n:e.n});}}
+  arr.sort(function(a,b){return b.n-a.n;});
+  var picked=[];
+  for(var j=0;j<arr.length;j++){
+    var a=rgbToHsl(arr[j].r,arr[j].g,arr[j].b);
+    var far=true;
+    for(var m=0;m<picked.length;m++){
+      var p2=rgbToHsl(picked[m].r,picked[m].g,picked[m].b);
+      var dh=Math.min(Math.abs(a[0]-p2[0]),360-Math.abs(a[0]-p2[0]));
+      if(dh<=28&&Math.abs(a[2]-p2[2])<=0.22){far=false;break;}
+    }
+    if(far)picked.push(arr[j]);
+    if(picked.length>=5)break;
+  }
+  var colors=picked.map(function(e){var hsl=rgbToHsl(e.r,e.g,e.b);return C(hsl[0],hsl[1],hsl[2],e.n/n);});
+  return {colors:colors,mood:{warm:warm>=cool}};
+}
+function defaultPal(style){
+  var base=STYLES[style].pal.map(function(p){return C(p[0],p[1],p[2],1/STYLES[style].pal.length);});
+  return {colors:base,mood:{warm:true}};
+}
+function accentColor(pal,room){
+  var bySat=pal.colors.slice().sort(function(a,b){return b.s-a.s;});
+  var c0=bySat[0];
+  if(c0&&c0.s>0.16){
+    var h=(c0.h+180)%360;
+    return C(h,Math.min(0.68,Math.max(0.38,c0.s*1.15)),Math.min(0.6,Math.max(0.4,c0.l+0.08)));
+  }
+  var hues={living:22,bedroom:350,kitchen:95,kids:48,office:210,hall:30,dacha:80};
+  return C(hues[room]||22,0.5,0.52);
+}
+
+// ---------- карточки вариантов ----------
+function cardPalette(pal,tiers,hasPhoto,style){
+  var c=pal.colors.slice().sort(function(a,b){return b.share-a.share;});
+  var dom=c[0],sec=c[1]||c[0];
+  var names=pal.colors.map(function(x){return '«'+x.name+'»';}).join(', ');
+  var items=[
+    it('Подушки и пледы цвета «'+dom.name+'», но другой фактуры — велюр, лён, крупная вязка','Текстиль',1),
+    it('Шторы на один-два тона светлее или темнее «'+dom.name+'»','Текстиль',2),
+    it('Ковёр, поддерживающий «'+sec.name+'»','Текстиль',2)
+  ].filter(function(i){return tiers.indexOf(i.t)>=0;});
+  items=items.concat(pick(TEXTILES,2,tiers));
+  var desc;
+  if(hasPhoto){
+    desc='На фото мы насчитали '+pal.colors.length+(pal.colors.length===1?' основной тон':' основных тона')+': '+names+'. Самый крупный из них — «'+dom.name+'»: это ваш главный союзник. Если поддержать его текстилем той же гаммы, но другой фактуры, комната сразу выглядит собранной, «как у дизайнера».';
+  }else{
+    desc='Фото не добавлено, поэтому за основу взята типичная палитра стиля «'+STYLES[style].name+'»: '+names+'. Загрузите фото — и список станет точнее.';
+  }
+  return {title:'Гармония с вашей палитрой',sw:pal.colors.slice(),desc:desc,items:items};
+}
+function cardAccent(pal,tiers,room){
+  var a=accentColor(pal,room);
+  var items=[
+    it('Две-три подушки оттенка «'+a.name+'»','Текстиль',1),
+    it('Постер или картина, где «'+a.name+'» — главный цвет','Стены',1),
+    it('Ваза, свечи или кашпо в «'+a.name+'»','Декор',1),
+    it('Акцентная краска: ниша, простенок или торец полки в «'+a.name+'»','Стены',2),
+    it('Ковёр с «'+a.name+'» в узоре','Текстиль',2)
+  ].filter(function(i){return tiers.indexOf(i.t)>=0;});
+  var sw=pal.colors.slice(0,2);sw.push(a);
+  return {title:'Акцентный контраст',sw:sw,desc:'Правило дизайнеров: к базовой гамме добавляют 10–15% контрастного цвета — и комната «оживает». К вашей палитре напрашивается акцент «'+a.name+'». Он живёт в деталях, а не в больших пятнах: достаточно трёх-пяти мелочей.',items:items};
+}
+function cardStyle(style,tiers,room){
+  var st=STYLES[style];
+  var kit=pick(st.kit,5,tiers);
+  return {title:'Стиль: '+st.name,sw:st.pal.map(function(p){return C(p[0],p[1],p[2]);}),desc:st.name+' — это '+st.vibe+'. Применительно к вашей комнате: '+ROOMS[room].line+'. Возьмите две-три позиции из набора — этого достаточно, чтобы стиль читался.',items:kit};
+}
+function cardLight(pal,tiers){
+  var items=pick(LIGHTS,3,tiers);
+  var moodLine;
+  if(pal.mood.warm)moodLine='Палитра на фото скорее тёплая — тёплый свет (2700–3000 K) её подчеркнёт, а холодные лампы всё испортят.';
+  else moodLine='Гамма на фото скорее холодная — добавьте тёплого света (2700–3000 K), и комната сразу станет мягче.';
+  return {title:'Свет и атмосфера',sw:[],desc:'Свет делает для уюта больше, чем любые статуэтки. '+moodLine+' Хорошая схема: верхний свет выключить и включить два-три локальных источника на разной высоте.',items:items};
+}
+function cardGreen(tiers){
+  var items=pick(PLANTS,2,tiers).concat(pick(DECOR,2,tiers));
+  return {title:'Зелень и живые детали',sw:[],desc:'Растения и натуральные материалы (сухоцветы, ветки, керамика) дают ощущение, что в комнате живут. Одного крупного растения и пары мелочей обычно достаточно.',items:items};
+}
+function cardOccasion(occ,tiers,pal){
+  var o=OCCASIONS[occ];
+  var items=o.items.filter(function(i){return tiers.indexOf(i.t)>=0;}).slice(0,5);
+  return {title:'Повод: '+o.name,sw:pal.colors.slice(),desc:'Подборка под повод «'+o.name+'». Лайфхак: праздничные вещи выглядят дороже, когда повторяют цвета комнаты — шары и гирлянды берите из вашей палитры плюс один акцент.',items:items};
+}
+function cardWish(items){
+  return {title:'По вашему пожеланию',sw:[],desc:'Вы просили — добавили отдельным списком:',items:items};
+}
+function matchWish(w){
+  var out={items:[],minimal:false};
+  if(!w)return out;
+  w=w.toLowerCase();
+  for(var i=0;i<WISHES.length;i++){
+    if(WISHES[i].re.test(w)){
+      if(WISHES[i].special==='min')out.minimal=true;
+      else out.items.push(WISHES[i].item);
+    }
+  }
+  return out;
+}
+
+// ---------- сборка и вывод ----------
+function buildCards(cfg){
+  var hasPhoto=!!state.img;
+  var pal=hasPhoto?state.pal:defaultPal(cfg.style);
+  var tiers=BUDGETS[cfg.budget].tiers;
+  var cards=[];
+  cards.push(cardPalette(pal,tiers,hasPhoto,cfg.style));
+  cards.push(cardAccent(pal,tiers,cfg.room));
+  cards.push(cardStyle(cfg.style,tiers,cfg.room));
+  cards.push(cardLight(pal,tiers));
+  cards.push(cardGreen(tiers));
+  if(cfg.occasion!=='none')cards.push(cardOccasion(cfg.occasion,tiers,pal));
+  var wl=matchWish(cfg.wish);
+  if(wl.items.length)cards.push(cardWish(wl.items.slice(0,4)));
+  if(wl.minimal)cards.push({title:'Ничего лишнего',sw:[],desc:'Вы просили минимализм — тогда главное правило: из каждого списка берите максимум одну-две вещи, лучше крупнее и качественнее. Пустая стена — тоже дизайн.',items:[]});
+  return {cards:cards,pal:pal,hasPhoto:hasPhoto};
+}
+function cardEl(c,i){
+  var d=document.createElement('article');
+  d.className='card';
+  var sw=(c.sw&&c.sw.length)?'<div class="sw">'+swatchHtml(c.sw)+'</div>':'';
+  var itemsHtml=c.items.map(function(itm){return '<li><span class="cat">'+esc(itm.cat)+'</span><span>'+esc(itm.n)+'</span><span class="price">'+PRICE[itm.t]+'</span></li>';}).join('');
+  if(!c.items.length)itemsHtml='<li><span class="cat">Совет</span><span>Смотрите списки выше и выбирайте только самое нужное</span></li>';
+  d.innerHTML='<h3>Вариант '+(i+1)+' — '+esc(c.title)+'</h3>'+sw+'<p class="desc">'+c.desc+'</p><ul class="items">'+itemsHtml+'</ul>';
+  return d;
+}
+function render(res,cfg){
+  document.getElementById('summary').innerHTML=
+    chipHtml('Комната: '+esc(ROOMS[cfg.room].name))+
+    chipHtml('Стиль: '+esc(STYLES[cfg.style].name))+
+    chipHtml('Бюджет: '+esc(BUDGETS[cfg.budget].name))+
+    chipHtml('Повод: '+esc(OCCASIONS[cfg.occasion].name));
+  var hint='';
+  if(!res.hasPhoto)hint+='<div>Фото не загружено — подобрали по типичной палитре стиля. Загрузите фото, и варианты станут точнее.</div>';
+  hint+='<div>'+BUDGETS[cfg.budget].note+'</div>';
+  if(cfg.wish&&cfg.wish.trim())hint+='<div>Пожелание принято: «'+esc(cfg.wish.trim())+'».</div>';
+  document.getElementById('hint').innerHTML=hint;
+  var box=document.getElementById('cards');
+  box.innerHTML='';
+  res.cards.forEach(function(c,i){box.appendChild(cardEl(c,i));});
+  document.getElementById('results').hidden=false;
+  document.getElementById('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+// ---------- загрузка фото ----------
+function renderPreview(url){
+  var p=document.getElementById('preview');
+  p.style.display='block';
+  p.innerHTML='<img src="'+url+'" alt="Фото комнаты"><br><button type="button" class="linklike" id="rmBtn">убрать фото</button>';
+  document.getElementById('rmBtn').addEventListener('click',function(){
+    state.img=null;state.pal=null;p.style.display='none';renderPalette();
+    document.getElementById('fileInput').value='';
+  });
+}
+function renderPalette(){
+  var el=document.getElementById('paletteOut');
+  if(!state.pal){el.style.display='none';el.innerHTML='';return;}
+  el.style.display='flex';
+  el.innerHTML='<div class="cap">Мы разглядели в вашем интерьере:</div>'+
+    state.pal.colors.map(function(c){return '<span class="chip"><i class="dot" style="background:'+c.css+'"></i>'+esc(c.name)+(c.share?' · '+Math.round(c.share*100)+'%':'')+'</span>';}).join('');
+}
+function handleFile(f){
+  if(!f||!f.type||f.type.indexOf('image/')!==0){alert('Нужен файл с картинкой: jpg, png или webp.');return;}
+  var url=URL.createObjectURL(f);
+  var img=new Image();
+  img.onload=function(){state.img=img;renderPreview(url);state.pal=extractPalette(img);renderPalette();};
+  img.onerror=function(){alert('Не удалось прочитать картинку — попробуйте другой файл.');};
+  img.src=url;
+}
+
+// ---------- инициализация ----------
+function fillSelect(id,entries,def){
+  var s=document.getElementById(id);
+  entries.forEach(function(en){
+    var o=document.createElement('option');
+    o.value=en[0];o.textContent=en[1].name;
+    s.appendChild(o);
+  });
+  s.value=def;
+}
+fillSelect('roomSel',Object.entries(ROOMS),'living');
+fillSelect('styleSel',Object.entries(STYLES),'scandi');
+fillSelect('budgetSel',Object.entries(BUDGETS),'mid');
+fillSelect('occasionSel',Object.entries(OCCASIONS),'none');
+
+var dz=document.getElementById('dropZone');
+var fi=document.getElementById('fileInput');
+dz.addEventListener('click',function(){fi.click();});
+dz.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();fi.click();}});
+['dragover','dragenter'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.add('drag');});});
+['dragleave','drop'].forEach(function(ev){dz.addEventListener(ev,function(e){e.preventDefault();dz.classList.remove('drag');});});
+dz.addEventListener('drop',function(e){var f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)handleFile(f);});
+fi.addEventListener('change',function(){if(fi.files&&fi.files[0])handleFile(fi.files[0]);});
+document.getElementById('prefs').addEventListener('submit',function(e){
+  e.preventDefault();
+  var cfg={
+    room:document.getElementById('roomSel').value,
+    style:document.getElementById('styleSel').value,
+    budget:document.getElementById('budgetSel').value,
+    occasion:document.getElementById('occasionSel').value,
+    wish:document.getElementById('wish').value
+  };
+  render(buildCards(cfg),cfg);
+});
+</script>
+</body>
+</html>
